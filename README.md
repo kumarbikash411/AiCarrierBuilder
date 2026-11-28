@@ -46,7 +46,7 @@ For a standalone iPhone build, use `eas build --platform ios --profile preview` 
 
 ## Store releases
 
-- Release version `1.0.3` uses Android version code `8` and iOS build number `1` in `mobile/app.json`. Before each future upload, increase the Android version code above every code already uploaded to Google Play and choose an unused iOS build number for the App Store version. The production EAS profile does not automatically increment these values.
+- Release version `1.0.3` uses Android version code `9` and iOS build number `2` in `mobile/app.json`. Confirm these identifiers have not already been uploaded before publishing. Before each future upload, increase the Android version code above every code already uploaded to Google Play and choose an unused iOS build number for the App Store version. The production EAS profile does not automatically increment these values.
 - Google Play accepts a signed Android App Bundle (`.aab`) using the app's registered upload key. Upload it to a testing or production track in Play Console and complete the release checks before publishing.
 - Apple apps are distributed through App Store Connect, not Google Play. A store build requires an Apple Distribution certificate and an App Store provisioning profile for `com.bikashkumar.aicarrierbuilder`, as well as an App Store Connect app record with that bundle ID. Upload the signed `.ipa` to App Store Connect, test it through TestFlight, and submit it for review.
 - The production configuration points at the hosted API. Deploy compatible backend changes and migrations before releasing a build that depends on them.

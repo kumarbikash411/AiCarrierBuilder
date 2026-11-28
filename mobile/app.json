@@ -12,11 +12,11 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.bikashkumar.aicarrierbuilder",
-      "buildNumber": "1"
+      "buildNumber": "2"
     },
     "android": {
       "package": "com.bikashkumar.resumeai",
-      "versionCode": 8
+      "versionCode": 9
     },
     "extra": {
       "apiBaseUrl": "https://aicarrierbuilder-production.up.railway.app/api",
