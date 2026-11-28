@@ -23,6 +23,25 @@ function normalisePhone(phone) {
   return phone.replace(/[\s()-]/g, '');
 }
 
+function authLimit(windowMs, limit, message, field) {
+  const options = { windowMs, limit, standardHeaders: true, legacyHeaders: false, message: { error: message } };
+  if (field) {
+    const normalize = field === 'email' ? normaliseEmail : normalisePhone;
+    options.skip = (req) => typeof req.body?.[field] !== 'string' || req.body[field].length > 254 || !req.body[field].trim();
+    options.keyGenerator = (req) => normalize(req.body[field]);
+  }
+  return rateLimit(options);
+}
+
+const loginIpLimit = authLimit(15 * 60 * 1000, 20, 'Too many login attempts. Please try again later.');
+const loginAccountLimit = authLimit(15 * 60 * 1000, 10, 'Too many login attempts. Please try again later.', 'email');
+const otpSendIpLimit = authLimit(60 * 60 * 1000, 15, 'Too many code requests. Please try again later.');
+const otpSendPhoneLimit = authLimit(60 * 60 * 1000, 5, 'Too many code requests. Please try again later.', 'phone');
+const otpVerifyIpLimit = authLimit(15 * 60 * 1000, 20, 'Too many verification attempts. Please try again later.');
+const otpVerifyPhoneLimit = authLimit(15 * 60 * 1000, 10, 'Too many verification attempts. Please try again later.', 'phone');
+const resetSendAccountLimit = authLimit(60 * 60 * 1000, 5, 'Too many reset code requests. Please try again later.', 'email');
+const resetCompleteAccountLimit = authLimit(15 * 60 * 1000, 10, 'Too many attempts. Please request a new code later.', 'email');
+
 function signToken(userId) {
   return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '30d' });
 }
@@ -78,7 +97,7 @@ const registerSchema = z.object({
   referralCode: z.string().trim().max(32).optional(),
 });
 
-router.post('/register', async (req, res) => {
+router.post('/register', asyncHandler(async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
 
@@ -101,11 +120,11 @@ router.post('/register', async (req, res) => {
     if (err.statusCode) return res.status(err.statusCode).json({ error: err.message });
     throw err;
   }
-});
+}));
 
 const loginSchema = z.object({ email: z.string().email(), password: z.string() });
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginIpLimit, loginAccountLimit, asyncHandler(async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
 
@@ -118,7 +137,7 @@ router.post('/login', async (req, res) => {
   if (!valid) return res.status(401).json({ error: 'Invalid credentials' });
 
   res.json({ token: signToken(user.id), user: safeUser(user) });
-});
+}));
 
 // ---------- Email password recovery ----------
 
@@ -138,7 +157,7 @@ const resetCompleteLimit = rateLimit({
 });
 
 const resetEmailSchema = z.object({ email: z.string().email() });
-router.post('/password-reset/email/send', resetSendLimit, asyncHandler(async (req, res) => {
+router.post('/password-reset/email/send', resetSendLimit, resetSendAccountLimit, asyncHandler(async (req, res) => {
   const parsed = resetEmailSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Enter a valid email address' });
 
@@ -182,7 +201,7 @@ const completeResetSchema = z.object({
   code: z.string().regex(/^\d{6}$/),
   password: z.string().min(8),
 });
-router.post('/password-reset/email/complete', resetCompleteLimit, asyncHandler(async (req, res) => {
+router.post('/password-reset/email/complete', resetCompleteLimit, resetCompleteAccountLimit, asyncHandler(async (req, res) => {
   const parsed = completeResetSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Enter a valid email, 6-digit code, and password of at least 8 characters' });
 
@@ -230,7 +249,7 @@ const phoneSchema = z.object({ phone: z.string().min(10).max(15) });
 
 // Step 1: request an OTP for a given phone number (works for both new and
 // returning users — we decide whether to create an account at verify time).
-router.post('/otp/send', async (req, res) => {
+router.post('/otp/send', otpSendIpLimit, otpSendPhoneLimit, asyncHandler(async (req, res) => {
   const parsed = phoneSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
 
@@ -240,56 +259,60 @@ router.post('/otp/send', async (req, res) => {
   try {
     await sendOtpSms(phone, code);
   } catch (err) {
-    console.error('OTP delivery failed:', err.response?.data || err.message);
+    console.error('OTP delivery failed:', err.message);
     return res.status(502).json({ error: 'Could not send OTP, please try again' });
   }
 
   // Only make a code valid after the SMS provider has accepted delivery.
-  await prisma.otpCode.create({
-    data: { phone, purpose: 'LOGIN', code, expiresAt: new Date(Date.now() + 5 * 60 * 1000) },
+  await prisma.$transaction(async (tx) => {
+    await tx.otpCode.updateMany({ where: { phone, purpose: 'LOGIN', consumed: false }, data: { consumed: true } });
+    await tx.otpCode.create({ data: { phone, purpose: 'LOGIN', code, expiresAt: new Date(Date.now() + 5 * 60 * 1000) } });
   });
 
   res.json({ ok: true, message: 'OTP sent' });
-});
+}));
 
 const verifyOtpSchema = z.object({
   phone: z.string().min(10).max(15),
-  code: z.string().length(6),
+  code: z.string().regex(/^\d{6}$/),
   name: z.string().min(2).optional(), // used only if this is a brand-new user
   referralCode: z.string().trim().max(32).optional(),
 });
 
 // Step 2: verify the OTP. Creates the user on first-ever login with this phone.
-router.post('/otp/verify', async (req, res) => {
+router.post('/otp/verify', otpVerifyIpLimit, otpVerifyPhoneLimit, asyncHandler(async (req, res) => {
   const parsed = verifyOtpSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
 
   const { code, name, referralCode: enteredReferralCode } = parsed.data;
   const phone = normalisePhone(parsed.data.phone);
 
-  const otp = await prisma.otpCode.findFirst({
-    where: { phone, purpose: 'LOGIN', code, consumed: false, expiresAt: { gt: new Date() } },
-    orderBy: { createdAt: 'desc' },
-  });
-
-  if (!otp) return res.status(401).json({ error: 'Invalid or expired OTP' });
-
-  let user = await prisma.user.findUnique({ where: { phone } });
-  if (!user) {
-    try {
-      user = await prisma.$transaction((tx) => createReferredUser(tx, { phone, name: name || 'New User' }, enteredReferralCode));
-    } catch (err) {
-      if (err.statusCode) return res.status(err.statusCode).json({ error: err.message });
-      throw err;
-    }
+  let user;
+  try {
+    user = await prisma.$transaction(async (tx) => {
+      const otp = await tx.otpCode.findFirst({
+        where: { phone, purpose: 'LOGIN', code, consumed: false, expiresAt: { gt: new Date() } },
+        orderBy: { createdAt: 'desc' },
+      });
+      const consumed = otp && await tx.otpCode.updateMany({
+        where: { id: otp.id, consumed: false, expiresAt: { gt: new Date() } },
+        data: { consumed: true },
+      });
+      if (!consumed || consumed.count !== 1) {
+        const error = new Error('Invalid or expired OTP');
+        error.statusCode = 401;
+        throw error;
+      }
+      const existing = await tx.user.findUnique({ where: { phone } });
+      return existing || createReferredUser(tx, { phone, name: name || 'New User' }, enteredReferralCode);
+    });
+  } catch (err) {
+    if (err.statusCode) return res.status(err.statusCode).json({ error: err.message });
+    throw err;
   }
 
-  // Keep the OTP usable when an entered referral code is invalid, but consume it
-  // as soon as login or new-account creation succeeds.
-  await prisma.otpCode.update({ where: { id: otp.id }, data: { consumed: true } });
-
   res.json({ token: signToken(user.id), user: safeUser(user) });
-});
+}));
 
 // ---------- Current user ----------
 

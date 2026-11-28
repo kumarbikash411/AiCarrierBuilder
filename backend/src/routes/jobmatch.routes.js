@@ -20,6 +20,9 @@ router.post('/score', async (req, res) => {
     }
     const resume = await loadOwnedResume(resumeId, req.userId);
     if (!resume) return res.status(404).json({ error: 'Resume not found' });
+    if (resume.content?.pendingAnalysisText && !resume.content?.aiReview) {
+      return res.status(400).json({ error: 'Analyze this uploaded resume in Your Resumes before checking its match.' });
+    }
 
     const result = await scoreResumeAgainstJob({ resumeContent: resume.content, jobDescription });
     res.json(result);
@@ -36,6 +39,9 @@ router.post('/cover-letter', async (req, res) => {
     }
     const resume = await loadOwnedResume(resumeId, req.userId);
     if (!resume) return res.status(404).json({ error: 'Resume not found' });
+    if (resume.content?.pendingAnalysisText && !resume.content?.aiReview) {
+      return res.status(400).json({ error: 'Analyze this uploaded resume in Your Resumes before generating a cover letter.' });
+    }
 
     const letter = await generateCoverLetter({ resumeContent: resume.content, jobDescription, companyName });
     res.json({ letter });

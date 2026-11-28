@@ -48,6 +48,7 @@ export function renderClassicTemplate(content) {
       ul { margin: 6px 0 0; padding-left: 18px; }
       li { margin-bottom: 3px; }
       .skills-line { font-size: 12.5px; }
+      .branding { position: fixed; bottom: 8px; right: 0; color: #9CA3AF; font-size: 8px; }
     </style>
   </head>
   <body>
@@ -112,6 +113,7 @@ export function renderClassicTemplate(content) {
           </div>`
         : ''
     }
+    <div class="branding">Made with AiCarrierBuilder</div>
   </body>
   </html>`;
 }

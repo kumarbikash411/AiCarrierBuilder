@@ -63,6 +63,7 @@ export function renderModernTemplate(content) {
       ul { margin: 6px 0 0; padding-left: 16px; }
       li { margin-bottom: 3px; }
       .summary-text { font-size: 12.5px; color: #334155; }
+      .branding { position: fixed; bottom: 8px; right: 18px; color: #94A3B8; font-size: 8px; }
     </style>
   </head>
   <body>
@@ -156,6 +157,7 @@ export function renderModernTemplate(content) {
         }
       </div>
     </div>
+    <div class="branding">Made with AiCarrierBuilder</div>
   </body>
   </html>`;
 }

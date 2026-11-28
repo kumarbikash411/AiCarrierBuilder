@@ -27,6 +27,11 @@ model User {
   createdAt    DateTime  @default(now())
   welcomeEmailSentAt DateTime?
   updateNoticeSentAt DateTime?
+  jobAlertsEmail Boolean @default(false)
+  jobAlertsWhatsapp Boolean @default(false)
+  jobAlertsWhatsappPhone String?
+  jobAlertsEmailSentAt DateTime?
+  jobAlertsWhatsappSentAt DateTime?
 
   resumes      Resume[]
   applications JobApplication[]
@@ -81,6 +86,9 @@ model Resume {
   title      String   @default("Untitled Resume")
   template   String   @default("modern") // "modern" | "classic"
   content    Json     // { personalInfo, summary, experience[], education[], skills[], projects[] }
+  sourceFile Bytes?
+  sourceFileName String?
+  sourceMimeType String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
@@ -107,8 +115,10 @@ model JobApplication {
   status            ApplicationStatus @default(SAVED)
   submittedResumeId String?
   appliedAt         DateTime?
+  followUpAt        DateTime?
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
   @@index([userId, status])
+  @@index([userId, followUpAt])
 }

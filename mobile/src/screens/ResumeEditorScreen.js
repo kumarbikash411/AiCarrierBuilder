@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { View, ScrollView, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { LocalizedText as Text } from '../context/LanguageContext';
 import api from '../services/api';
 import { Card, SectionHeader } from '../components/Card';
 import LabeledInput from '../components/LabeledInput';
@@ -38,8 +39,7 @@ export default function ResumeEditorScreen({ route, navigation }) {
       } finally {
         setSaving(false);
       }
-    },
-    [resumeId, title, template, content]
+    }, [resumeId, title, template, content]
   );
 
   useEffect(() => {
@@ -48,8 +48,7 @@ export default function ResumeEditorScreen({ route, navigation }) {
         <TouchableOpacity onPress={() => save(false)} style={{ marginRight: 12 }}>
           <Text style={{ color: colors.accentAlt, fontWeight: '700' }}>{saving ? 'Saving…' : 'Save'}</Text>
         </TouchableOpacity>
-      ),
-    });
+      ), });
   }, [navigation, save, saving]);
 
   if (loading || !content) {
@@ -68,10 +67,7 @@ export default function ResumeEditorScreen({ route, navigation }) {
     setAiBusy('summary');
     try {
       const { data } = await api.post('/ai/summary', {
-        role: content.personalInfo.title || 'professional',
-        yearsExperience: content.experience.length ? content.experience.length * 2 : 3,
-        keySkills: content.skills.join(', ') || 'general professional skills',
-      });
+        role: content.personalInfo.title || 'professional', yearsExperience: content.experience.length ? content.experience.length * 2 : 3, keySkills: content.skills.join(', ') || 'general professional skills', });
       setContent((c) => ({ ...c, summary: data.summary }));
     } catch {
       Alert.alert('AI unavailable', 'Could not generate summary right now.');
@@ -88,10 +84,7 @@ export default function ResumeEditorScreen({ route, navigation }) {
         .map((item) => `${item.jobTitle || 'Role'} at ${item.company || 'company not listed'}: ${(item.bullets || []).filter(Boolean).join('; ')}`)
         .join('\n');
       const { data } = await api.post('/ai/tailor-to-job', {
-        resumeSummary: content.summary,
-        experienceText,
-        jobDescription: jobDescription.trim(),
-      });
+        resumeSummary: content.summary, experienceText, jobDescription: jobDescription.trim(), });
       setTailoredSummary(data.summary);
     } catch {
       Alert.alert('AI unavailable', 'Could not tailor your summary right now. Please try again.');
@@ -105,23 +98,17 @@ export default function ResumeEditorScreen({ route, navigation }) {
   }
   function updateExperience(id, field, value) {
     setContent((c) => ({
-      ...c,
-      experience: c.experience.map((e) => (e.id === id ? { ...e, [field]: value } : e)),
-    }));
+      ...c, experience: c.experience.map((e) => (e.id === id ? { ...e, [field]: value } : e)), }));
   }
   function updateBullet(expId, index, value) {
     setContent((c) => ({
-      ...c,
-      experience: c.experience.map((e) =>
+      ...c, experience: c.experience.map((e) =>
         e.id === expId ? { ...e, bullets: e.bullets.map((b, i) => (i === index ? value : b)) } : e
-      ),
-    }));
+      ), }));
   }
   function addBullet(expId) {
     setContent((c) => ({
-      ...c,
-      experience: c.experience.map((e) => (e.id === expId ? { ...e, bullets: [...e.bullets, ''] } : e)),
-    }));
+      ...c, experience: c.experience.map((e) => (e.id === expId ? { ...e, bullets: [...e.bullets, ''] } : e)), }));
   }
   function removeExperience(id) {
     setContent((c) => ({ ...c, experience: c.experience.filter((e) => e.id !== id) }));
@@ -147,9 +134,7 @@ export default function ResumeEditorScreen({ route, navigation }) {
   }
   function updateEducation(id, field, value) {
     setContent((c) => ({
-      ...c,
-      education: c.education.map((e) => (e.id === id ? { ...e, [field]: value } : e)),
-    }));
+      ...c, education: c.education.map((e) => (e.id === id ? { ...e, [field]: value } : e)), }));
   }
   function removeEducation(id) {
     setContent((c) => ({ ...c, education: c.education.filter((e) => e.id !== id) }));
@@ -160,9 +145,7 @@ export default function ResumeEditorScreen({ route, navigation }) {
   }
   function updateProject(id, field, value) {
     setContent((c) => ({
-      ...c,
-      projects: c.projects.map((p) => (p.id === id ? { ...p, [field]: value } : p)),
-    }));
+      ...c, projects: c.projects.map((p) => (p.id === id ? { ...p, [field]: value } : p)), }));
   }
   function removeProject(id) {
     setContent((c) => ({ ...c, projects: c.projects.filter((p) => p.id !== id) }));
@@ -172,9 +155,7 @@ export default function ResumeEditorScreen({ route, navigation }) {
     setAiBusy('skills');
     try {
       const { data } = await api.post('/ai/suggest-skills', {
-        jobTitle: content.personalInfo.title || 'professional',
-        existingSkills: content.skills.join(', '),
-      });
+        jobTitle: content.personalInfo.title || 'professional', existingSkills: content.skills.join(', '), });
       setContent((c) => ({ ...c, skills: [...new Set([...c.skills, ...data.skills])] }));
     } catch {
       Alert.alert('AI unavailable', 'Could not suggest skills right now.');
@@ -377,48 +358,9 @@ export default function ResumeEditorScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  templateRow: { flexDirection: 'row', gap: 8, marginBottom: spacing.md },
-  templateChip: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  templateChipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
-  templateChipText: { color: colors.textSecondary, fontWeight: '600', fontSize: 13 },
-  templateChipTextActive: { color: colors.white },
-  subCard: {
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: spacing.md,
-    marginTop: spacing.md,
-  },
-  subCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
-  removeText: { color: colors.danger, fontSize: 12, fontWeight: '600' },
-  addLinkText: { color: colors.accentAlt, fontSize: 13, fontWeight: '600', marginTop: 4 },
-  addSectionBtn: {
-    marginTop: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.accent,
-    borderStyle: 'dashed',
-    borderRadius: radius.sm,
-    paddingVertical: 10,
-    alignItems: 'center',
-  },
-  addSectionText: { color: colors.accent, fontWeight: '600', fontSize: 13 },
-  skillsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
-  skillPill: {
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  skillPillText: { color: colors.textPrimary, fontSize: 12, fontWeight: '500' },
-  previewBtn: { backgroundColor: colors.accent, borderRadius: radius.md, padding: 16, marginTop: spacing.md },
-  previewBtnText: { color: colors.white, textAlign: 'center', fontWeight: '700', fontSize: 15 },
+  container: { flex: 1, backgroundColor: colors.bg }, templateRow: { flexDirection: 'row', gap: 8, marginBottom: spacing.md }, templateChip: {
+    paddingVertical: 8, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, }, templateChipActive: { backgroundColor: colors.accent, borderColor: colors.accent }, templateChipText: { color: colors.textSecondary, fontWeight: '600', fontSize: 13 }, templateChipTextActive: { color: colors.white }, subCard: {
+    borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md, marginTop: spacing.md, }, subCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm }, removeText: { color: colors.danger, fontSize: 12, fontWeight: '600' }, addLinkText: { color: colors.accentAlt, fontSize: 13, fontWeight: '600', marginTop: 4 }, addSectionBtn: {
+    marginTop: spacing.md, borderWidth: 1, borderColor: colors.accent, borderStyle: 'dashed', borderRadius: radius.sm, paddingVertical: 10, alignItems: 'center', }, addSectionText: { color: colors.accent, fontWeight: '600', fontSize: 13 }, skillsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 }, skillPill: {
+    backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, }, skillPillText: { color: colors.textPrimary, fontSize: 12, fontWeight: '500' }, previewBtn: { backgroundColor: colors.accent, borderRadius: radius.md, padding: 16, marginTop: spacing.md }, previewBtnText: { color: colors.white, textAlign: 'center', fontWeight: '700', fontSize: 15 },
 });

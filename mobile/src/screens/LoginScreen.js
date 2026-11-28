@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { Image, ScrollView, View, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { LocalizedText as Text } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import LabeledInput from '../components/LabeledInput';
 import { colors, spacing, radius, typography } from '../theme/tokens';
@@ -19,8 +20,7 @@ export default function LoginScreen({ navigation }) {
       await login(email, password);
     } catch (err) {
       Alert.alert(
-        'Login failed',
-        err.response?.data?.error ||
+        'Login failed', (err.code === 'AUTH_STORAGE_ERROR' ? err.message : null) || err.response?.data?.error ||
           (err.request ? 'Could not reach the server. Check your internet connection or contact the app developer.' : 'Please try again')
       );
     } finally {
@@ -30,66 +30,45 @@ export default function LoginScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Text style={styles.logo}>✦ AiCarrierBuilder</Text>
-      <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.xl }]}>
-        Build a sharp resume, faster, with AI doing the heavy lifting.
-      </Text>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={styles.brand}>
+          <Image source={require('../../assets/icon.png')} style={styles.brandIcon} accessibilityIgnoresInvertColors />
+          <Text style={styles.logo}>AiCarrierBuilder</Text>
+        </View>
+        <TouchableOpacity onPress={() => navigation.navigate('LanguageSettings')}><Text style={styles.forgotLink}>🌐 Choose app language / भाषा चुनें</Text></TouchableOpacity>
+        <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.xl }]}>
+          Build a sharp resume, faster, with AI doing the heavy lifting.
+        </Text>
 
-      <LabeledInput
-        label="Email"
-        placeholder="you@example.com"
-        autoCapitalize="none"
-        keyboardType="email-address"
-        value={email}
-        onChangeText={setEmail}
-      />
-      <LabeledInput label="Password" placeholder="••••••••" secureTextEntry value={password} onChangeText={setPassword} />
+        <LabeledInput
+          label="Email"
+          placeholder="you@example.com"
+          autoCapitalize="none"
+          keyboardType="email-address"
+          value={email}
+          onChangeText={setEmail}
+        />
+        <LabeledInput label="Password" placeholder="••••••••" secureTextEntry value={password} onChangeText={setPassword} />
 
-      <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={busy}>
-        <Text style={styles.buttonText}>{busy ? 'Logging in…' : 'Log In'}</Text>
-      </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={busy}>
+          <Text style={styles.buttonText}>{busy ? 'Logging in…' : 'Log In'}</Text>
+        </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-        <Text style={styles.link}>New here? Create an account</Text>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
-        <Text style={styles.forgotLink}>Forgot password?</Text>
-      </TouchableOpacity>
-
-      <View style={styles.divider}>
-        <View style={styles.dividerLine} />
-        <Text style={styles.dividerText}>or</Text>
-        <View style={styles.dividerLine} />
-      </View>
-
-      <TouchableOpacity style={styles.phoneButton} onPress={() => navigation.navigate('PhoneLogin')}>
-        <Text style={styles.phoneButtonText}>📱 Continue with Phone Number</Text>
-      </TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+          <Text style={styles.link}>New here? Create an account</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate('PublicResumeScore')}>
+          <Text style={styles.freeLink}>Check my resume score for free</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
+          <Text style={styles.forgotLink}>Forgot password?</Text>
+        </TouchableOpacity>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: colors.bg },
-  logo: { fontSize: 30, fontWeight: '800', color: colors.textPrimary, marginBottom: spacing.xs },
-  button: {
-    backgroundColor: colors.accent,
-    borderRadius: radius.md,
-    padding: 16,
-    marginTop: spacing.sm,
-  },
-  buttonText: { color: colors.white, textAlign: 'center', fontWeight: '700' },
-  link: { color: colors.accentAlt, textAlign: 'center', marginTop: spacing.lg },
-  forgotLink: { color: colors.accentAlt, textAlign: 'center', marginTop: spacing.md, textDecorationLine: 'underline' },
-  divider: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.xl, marginBottom: spacing.md },
-  dividerLine: { flex: 1, height: 1, backgroundColor: colors.border },
-  dividerText: { color: colors.textMuted, marginHorizontal: 12, fontSize: 12 },
-  phoneButton: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: 16,
-  },
-  phoneButtonText: { color: colors.textPrimary, textAlign: 'center', fontWeight: '600' },
+  container: { flex: 1, backgroundColor: colors.bg }, content: { flexGrow: 1, justifyContent: 'center', padding: spacing.lg }, brand: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xs }, brandIcon: { width: 58, height: 58, borderRadius: 14, marginRight: spacing.md }, logo: { flexShrink: 1, fontSize: 26, fontWeight: '800', color: colors.textPrimary }, button: {
+    backgroundColor: colors.accent, borderRadius: radius.md, padding: 16, marginTop: spacing.sm, }, buttonText: { color: colors.white, textAlign: 'center', fontWeight: '700' }, link: { color: colors.accentAlt, textAlign: 'center', marginTop: spacing.lg }, freeLink: { color: colors.success, textAlign: 'center', marginTop: spacing.md, fontWeight: '700' }, forgotLink: { color: colors.accentAlt, textAlign: 'center', marginTop: spacing.md, textDecorationLine: 'underline' },
 });

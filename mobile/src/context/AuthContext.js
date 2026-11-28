@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert } from 'react-native';
 import api from '../services/api';
+import { getAuthToken, setAuthToken, removeAuthToken } from '../services/authStorage';
 
 const AuthContext = createContext(null);
 
@@ -10,28 +11,37 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     (async () => {
-      const token = await AsyncStorage.getItem('authToken');
-      if (token) {
-        try {
+      try {
+        const token = await getAuthToken();
+        if (token) {
           const { data } = await api.get('/auth/me');
           setUser(data);
-        } catch {
-          await AsyncStorage.removeItem('authToken');
         }
+      } catch (error) {
+        if (error.response?.status === 401) {
+          try {
+            await removeAuthToken();
+          } catch {
+            Alert.alert('Session storage error', 'Could not remove the expired session. Please try again.');
+          }
+        } else {
+          Alert.alert('Could not restore session', error.code === 'AUTH_STORAGE_ERROR' ? error.message : 'Check your connection and log in again.');
+        }
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     })();
   }, []);
 
   async function login(email, password) {
     const { data } = await api.post('/auth/login', { email, password });
-    await AsyncStorage.setItem('authToken', data.token);
+    await setAuthToken(data.token);
     setUser(data.user);
   }
 
   async function register(name, email, password, referralCode) {
     const { data } = await api.post('/auth/register', { name, email, password, referralCode: referralCode || undefined });
-    await AsyncStorage.setItem('authToken', data.token);
+    await setAuthToken(data.token);
     setUser(data.user);
   }
 
@@ -44,12 +54,12 @@ export function AuthProvider({ children }) {
   // first-ever login with this phone number)
   async function verifyOtp(phone, code, name, referralCode) {
     const { data } = await api.post('/auth/otp/verify', { phone, code, name, referralCode: referralCode || undefined });
-    await AsyncStorage.setItem('authToken', data.token);
+    await setAuthToken(data.token);
     setUser(data.user);
   }
 
   async function logout() {
-    await AsyncStorage.removeItem('authToken');
+    await removeAuthToken();
     setUser(null);
   }
 

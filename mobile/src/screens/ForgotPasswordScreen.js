@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { LocalizedText as Text } from '../context/LanguageContext';
 import api from '../services/api';
 import LabeledInput from '../components/LabeledInput';
 import { colors, radius, spacing, typography } from '../theme/tokens';
@@ -34,13 +35,9 @@ export default function ForgotPasswordScreen({ navigation }) {
     setBusy(true);
     try {
       await api.post('/auth/password-reset/email/complete', {
-        email: email.trim(),
-        code: code.trim(),
-        password,
-      });
+        email: email.trim(), code: code.trim(), password, });
       Alert.alert('Password updated', 'You can now log in with your new password.', [
-        { text: 'Go to Log In', onPress: () => navigation.navigate('Login') },
-      ]);
+        { text: 'Go to Log In', onPress: () => navigation.navigate('Login') }, ]);
     } catch (err) {
       Alert.alert('Could not reset password', err.response?.data?.error || 'Please check your connection and try again.');
     } finally {
@@ -100,11 +97,5 @@ export default function ForgotPasswordScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: colors.bg },
-  description: { color: colors.textSecondary, marginTop: 6, marginBottom: spacing.xl },
-  button: { backgroundColor: colors.accent, borderRadius: radius.md, padding: 16, marginTop: spacing.sm },
-  buttonText: { color: colors.white, textAlign: 'center', fontWeight: '700' },
-  secondaryButton: { paddingVertical: spacing.md },
-  footer: { alignItems: 'center', marginTop: spacing.lg },
-  link: { color: colors.accentAlt, textAlign: 'center', fontWeight: '600' },
+  container: { flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: colors.bg }, description: { color: colors.textSecondary, marginTop: 6, marginBottom: spacing.xl }, button: { backgroundColor: colors.accent, borderRadius: radius.md, padding: 16, marginTop: spacing.sm }, buttonText: { color: colors.white, textAlign: 'center', fontWeight: '700' }, secondaryButton: { paddingVertical: spacing.md }, footer: { alignItems: 'center', marginTop: spacing.lg }, link: { color: colors.accentAlt, textAlign: 'center', fontWeight: '600' },
 });

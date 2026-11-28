@@ -14,13 +14,14 @@ shape:
   ]
 }`;
 
-async function generateInterviewQuestions({ jobTitle, jobDescription, experienceLevel }) {
+async function generateInterviewQuestions({ jobTitle, jobDescription, experienceLevel, company }) {
   const prompt = `Generate 10 likely interview questions for a candidate interviewing for:
 Role: ${jobTitle}
+${company ? `Target company: ${company}\n` : ''}
 Experience level: ${experienceLevel || 'mid-level'}
 ${jobDescription ? `Job description:\n${jobDescription}` : ''}
 
-Mix categories: a few Behavioral, a few Technical or Role-specific, and 1-2 Situational.
+If a target company is provided, include common public hiring patterns for that company, but do not claim these are leaked, actual, or guaranteed interview questions. Mix categories: a few Behavioral, a few Technical or Role-specific, and 1-2 Situational.
 Return ONLY the JSON object described in your instructions.`;
 
   const raw = await callGroq(INTERVIEW_COACH_SYSTEM, prompt, 1400, { jsonMode: true });

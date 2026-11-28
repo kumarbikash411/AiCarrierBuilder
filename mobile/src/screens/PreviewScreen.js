@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { LocalizedText as Text } from '../context/LanguageContext';
 import { WebView } from 'react-native-webview';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -55,7 +56,5 @@ export default function PreviewScreen({ route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  exportBtn: { backgroundColor: colors.accent, padding: 16, margin: spacing.lg, borderRadius: radius.md },
-  exportBtnText: { color: colors.white, textAlign: 'center', fontWeight: '700', fontSize: 15 },
+  container: { flex: 1, backgroundColor: colors.bg }, exportBtn: { backgroundColor: colors.accent, padding: 16, margin: spacing.lg, borderRadius: radius.md }, exportBtnText: { color: colors.white, textAlign: 'center', fontWeight: '700', fontSize: 15 },
 });

@@ -1,9 +1,10 @@
 const nodemailer = require('nodemailer');
+const axios = require('axios');
 
 let transporter;
 
 function isEmailConfigured() {
-  return Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
+  return Boolean((process.env.RESEND_API_KEY && process.env.RESET_EMAIL_FROM) || (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD));
 }
 
 function getTransporter() {
@@ -28,6 +29,15 @@ function escapeHtml(value) {
 }
 
 async function sendMail({ to, subject, text, html }) {
+  if (process.env.RESEND_API_KEY && process.env.RESET_EMAIL_FROM) {
+    await axios.post('https://api.resend.com/emails', {
+      from: process.env.RESET_EMAIL_FROM, to: [to], subject, text, html,
+    }, {
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      timeout: 15000,
+    });
+    return;
+  }
   await getTransporter().sendMail({
     from: `"AiCarrier" <${process.env.GMAIL_USER}>`,
     to,
@@ -133,4 +143,16 @@ async function sendUpdateNoticeEmail(email, name) {
   });
 }
 
-module.exports = { isEmailConfigured, sendPasswordResetCode, sendWelcomeEmail, sendUpdateNoticeEmail };
+async function sendJobAlertEmail(email, name, recommendations) {
+  const items = recommendations.suggestions.slice(0, 5);
+  const textItems = items.map((item) => `${item.title}\n${item.reason}\n${item.searchLinks.map((link) => `${link.platform}: ${link.url}`).join('\n')}`);
+  const htmlItems = items.map((item) => `<li style="margin:0 0 18px"><strong>${escapeHtml(item.title)}</strong><br>${escapeHtml(item.reason)}<br>${item.searchLinks.map((link) => `<a href="${escapeHtml(link.url)}">Search on ${escapeHtml(link.platform)}</a>`).join(' · ')}</li>`).join('');
+  await sendMail({
+    to: email,
+    subject: 'Job searches picked for your AiCarrier resume',
+    text: `Hi ${name},\n\nHere are job searches matched to your resume and tracked application history:\n\n${textItems.join('\n\n')}\n\n${recommendations.historyInsight}\n\nUpdate your alert preferences in AiCarrier to stop these weekly emails.`,
+    html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#1f2937;line-height:1.6"><p>Hi ${escapeHtml(name)},</p><p>Here are job searches matched to your resume and tracked application history:</p><ol>${htmlItems}</ol><p>${escapeHtml(recommendations.historyInsight)}</p><p>Update your alert preferences in AiCarrier to stop these weekly emails.</p><p>Team AiCarrier</p></div>`,
+  });
+}
+
+module.exports = { isEmailConfigured, sendPasswordResetCode, sendWelcomeEmail, sendUpdateNoticeEmail, sendJobAlertEmail };

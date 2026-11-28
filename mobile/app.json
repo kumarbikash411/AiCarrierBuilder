@@ -2,19 +2,21 @@
   "expo": {
     "name": "AiCarrierBuilder",
     "slug": "resume-builder-ai",
-    "version": "1.0.1",
+    "version": "1.0.3",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
     "assetBundlePatterns": [
       "**/*"
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.resumeai.app"
+      "bundleIdentifier": "com.bikashkumar.aicarrierbuilder",
+      "buildNumber": "1"
     },
     "android": {
       "package": "com.bikashkumar.resumeai",
-      "versionCode": 4
+      "versionCode": 8
     },
     "extra": {
       "apiBaseUrl": "https://aicarrierbuilder-production.up.railway.app/api",
@@ -22,6 +24,16 @@
         "projectId": "4f4c70a6-a156-48e7-9a45-c049a5d984c2"
       }
     },
-    "owner": "bikashai"
+    "owner": "bikashai",
+    "plugins": [
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "AiCarrierBuilder uses the microphone when you record an interview practice answer."
+        }
+      ],
+      "expo-notifications",
+      "expo-asset"
+    ]
   }
 }

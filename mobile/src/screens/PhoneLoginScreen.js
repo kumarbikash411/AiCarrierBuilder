@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { LocalizedText as Text } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import LabeledInput from '../components/LabeledInput';
 import { colors, spacing, radius, typography } from '../theme/tokens';
@@ -32,7 +33,7 @@ export default function PhoneLoginScreen({ navigation }) {
     try {
       await verifyOtp(phone.trim(), code.trim(), name.trim() || undefined, referralCode.trim() || undefined);
     } catch (err) {
-      Alert.alert('Verification failed', err.response?.data?.error || 'Invalid or expired code');
+      Alert.alert('Verification failed', (err.code === 'AUTH_STORAGE_ERROR' ? err.message : null) || err.response?.data?.error || 'Invalid or expired code');
     } finally {
       setBusy(false);
     }
@@ -40,6 +41,7 @@ export default function PhoneLoginScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <TouchableOpacity onPress={() => navigation.navigate('LanguageSettings')}><Text style={styles.link}>🌐 Choose app language / भाषा चुनें</Text></TouchableOpacity>
       <Text style={typography.h1}>{step === 'phone' ? 'Log in with phone' : 'Enter the code'}</Text>
       <Text style={[typography.body, { color: colors.textSecondary, marginTop: 4, marginBottom: spacing.xl }]}>
         {step === 'phone'
@@ -93,8 +95,5 @@ export default function PhoneLoginScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: colors.bg },
-  button: { backgroundColor: colors.accent, borderRadius: radius.md, padding: 16, marginTop: spacing.sm },
-  buttonText: { color: colors.white, textAlign: 'center', fontWeight: '700' },
-  link: { color: colors.accentAlt, textAlign: 'center', marginTop: spacing.lg },
+  container: { flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: colors.bg }, button: { backgroundColor: colors.accent, borderRadius: radius.md, padding: 16, marginTop: spacing.sm }, buttonText: { color: colors.white, textAlign: 'center', fontWeight: '700' }, link: { color: colors.accentAlt, textAlign: 'center', marginTop: spacing.lg },
 });

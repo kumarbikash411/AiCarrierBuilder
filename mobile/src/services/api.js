@@ -1,10 +1,11 @@
 import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getAuthToken } from './authStorage';
 import Constants from 'expo-constants';
 
 // Keep the API URL in app.json/EAS extra so production builds use the same
 // backend as the test track. The fallback supports older Expo manifest shapes.
 const apiBaseUrl =
+  (__DEV__ && process.env.EXPO_PUBLIC_API_BASE_URL) ||
   Constants.expoConfig?.extra?.apiBaseUrl ||
   Constants.manifest?.extra?.apiBaseUrl;
 
@@ -15,7 +16,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use(async (config) => {
-  const token = await AsyncStorage.getItem('authToken');
+  const token = await getAuthToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });

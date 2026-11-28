@@ -1,5 +1,6 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { LocalizedText as Text } from '../context/LanguageContext';
 import { colors, radius, spacing } from '../theme/tokens';
 
 export default function AIAssistButton({ label, onPress, loading }) {
@@ -19,17 +20,5 @@ export default function AIAssistButton({ label, onPress, loading }) {
 
 const styles = StyleSheet.create({
   button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(34, 211, 238, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(34, 211, 238, 0.35)',
-    borderRadius: radius.pill,
-    paddingVertical: 7,
-    paddingHorizontal: spacing.md,
-    marginTop: spacing.sm,
-  },
-  sparkle: { marginRight: 6, fontSize: 13 },
-  label: { color: colors.accentAlt, fontWeight: '600', fontSize: 13 },
+    flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: 'rgba(34, 211, 238, 0.12)', borderWidth: 1, borderColor: 'rgba(34, 211, 238, 0.35)', borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: spacing.md, marginTop: spacing.sm, }, sparkle: { marginRight: 6, fontSize: 13 }, label: { color: colors.accentAlt, fontWeight: '600', fontSize: 13 },
 });

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { LocalizedText as Text } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import LabeledInput from '../components/LabeledInput';
 import { colors, spacing, radius, typography } from '../theme/tokens';
@@ -21,8 +22,7 @@ export default function RegisterScreen({ navigation }) {
       await register(name, email, password, referralCode);
     } catch (err) {
       Alert.alert(
-        'Sign up failed',
-        err.response?.data?.error ||
+        'Sign up failed', (err.code === 'AUTH_STORAGE_ERROR' ? err.message : null) || err.response?.data?.error ||
           (err.request ? 'Could not reach the server. Check your internet connection or contact the app developer.' : 'Please try again')
       );
     } finally {
@@ -33,6 +33,7 @@ export default function RegisterScreen({ navigation }) {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Text style={typography.h1}>Create your account</Text>
+      <TouchableOpacity onPress={() => navigation.navigate('LanguageSettings')}><Text style={styles.link}>🌐 Choose app language / भाषा चुनें</Text></TouchableOpacity>
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.xl, marginTop: 4 }]}>
         Free to start — no credit card needed.
       </Text>
@@ -67,8 +68,5 @@ export default function RegisterScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: colors.bg },
-  button: { backgroundColor: colors.accent, borderRadius: radius.md, padding: 16, marginTop: spacing.sm },
-  buttonText: { color: colors.white, textAlign: 'center', fontWeight: '700' },
-  link: { color: colors.accentAlt, textAlign: 'center', marginTop: spacing.lg },
+  container: { flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: colors.bg }, button: { backgroundColor: colors.accent, borderRadius: radius.md, padding: 16, marginTop: spacing.sm }, buttonText: { color: colors.white, textAlign: 'center', fontWeight: '700' }, link: { color: colors.accentAlt, textAlign: 'center', marginTop: spacing.lg },
 });

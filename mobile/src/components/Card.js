@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { LocalizedText as Text } from '../context/LanguageContext';
 import { colors, radius, spacing, shadow, typography } from '../theme/tokens';
 
 export function Card({ children, style }) {
@@ -17,12 +18,5 @@ export function SectionHeader({ title, subtitle }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    marginBottom: spacing.md,
-    ...shadow.card,
-  },
+    backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.md, ...shadow.card, },
 });
