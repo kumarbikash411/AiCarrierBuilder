@@ -109,4 +109,10 @@ test('auth endpoints limit guessing and consume phone codes once', async (t) => 
 
   for (let i = 0; i < 10; i++) assert.equal((await post('/otp/verify', { phone, code: '000000' }, i + 60)).status, 401);
   assert.equal((await post('/otp/verify', { phone, code: '000000' }, 80)).status, 429);
+
+  const email = 'email-login@example.com';
+  for (let i = 0; i < 5; i++) assert.equal((await post('/otp/email/send', { email }, i + 90)).status, 200);
+  assert.equal((await post('/otp/email/send', { email }, 100)).status, 429);
+  for (let i = 0; i < 10; i++) assert.equal((await post('/otp/email/verify', { email, code: '000000' }, i + 110)).status, 401);
+  assert.equal((await post('/otp/email/verify', { email, code: '000000' }, 125)).status, 429);
 });
