@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { LocalizedText as Text } from '../context/LanguageContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
@@ -11,11 +11,12 @@ import { colors, radius, spacing, typography } from '../theme/tokens';
 const todayKey = () => new Date().toLocaleDateString('en-CA');
 
 export default function CareerHomeScreen({ navigation }) {
-  const { user } = useAuth();
+  const { user, deleteAccount, logout } = useAuth();
   const [applications, setApplications] = useState([]);
   const [resumes, setResumes] = useState([]);
   const [completed, setCompleted] = useState({});
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -45,6 +46,44 @@ export default function CareerHomeScreen({ navigation }) {
     const next = { ...completed, [id]: !completed[id] };
     setCompleted(next);
     await AsyncStorage.setItem(`dailyCareerPlan:${todayKey()}`, JSON.stringify(next));
+  }
+
+  async function performDeleteAccount() {
+    setDeleting(true);
+    try {
+      await deleteAccount();
+    } catch (error) {
+      const message = error.response?.data?.error || 'Check your connection and try again.';
+      if (Platform.OS === 'web') globalThis.alert(`Could not delete account\n\n${message}`);
+      else Alert.alert('Could not delete account', message);
+      setDeleting(false);
+    }
+  }
+
+  function confirmDeleteAccount() {
+    const message = 'This permanently deletes your account, resumes, saved applications and rewards. Career plans, exam data and reminders saved on this device will also be removed, including data shared by accounts on this device. This cannot be undone.';
+    if (Platform.OS === 'web') {
+      if (globalThis.confirm(`Delete account?\n\n${message}`)) performDeleteAccount();
+      return;
+    }
+    Alert.alert(
+      'Delete account?',
+      message,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete account', style: 'destructive', onPress: performDeleteAccount },
+      ]
+    );
+  }
+
+  async function handleLogout() {
+    try {
+      await logout();
+    } catch (error) {
+      const message = error.message || 'Please try again.';
+      if (Platform.OS === 'web') globalThis.alert(`Could not log out\n\n${message}`);
+      else Alert.alert('Could not log out', message);
+    }
   }
 
   const activeCount = applications.filter((item) => ['APPLIED', 'INTERVIEWING'].includes(item.status)).length;
@@ -90,6 +129,17 @@ export default function CareerHomeScreen({ navigation }) {
             </TouchableOpacity>
           ))}
         </View>
+      </Card>
+      <Card>
+        <SectionHeader title="Account" subtitle="Permanently remove your account and its saved data." />
+        <TouchableOpacity onPress={handleLogout} disabled={deleting} accessibilityRole="button">
+          <Text style={{ color: colors.accentAlt, fontWeight: '700', paddingVertical: spacing.sm }}>Log out</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={confirmDeleteAccount} disabled={deleting} accessibilityRole="button">
+          <Text style={{ color: colors.danger, fontWeight: '700', paddingVertical: spacing.sm }}>
+            {deleting ? 'Deleting account...' : 'Delete account'}
+          </Text>
+        </TouchableOpacity>
       </Card>
     </ScrollView>
   );

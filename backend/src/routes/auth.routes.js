@@ -379,6 +379,35 @@ router.get('/me', requireAuth, async (req, res) => {
   res.json(safeUser(user));
 });
 
+router.delete('/me', requireAuth, asyncHandler(async (req, res) => {
+  const deleted = await prisma.$transaction(async (tx) => {
+    const user = await tx.user.findUnique({
+      where: { id: req.userId },
+      select: { id: true, email: true, phone: true, subscription: true },
+    });
+    if (!user) return 'missing';
+    if (user.subscription?.razorpaySubscriptionId && ['ACTIVE', 'PAST_DUE'].includes(user.subscription.status)) {
+      return 'active-subscription';
+    }
+
+    const identities = [
+      ...(user.email ? [{ email: user.email }] : []),
+      ...(user.phone ? [{ phone: user.phone }] : []),
+    ];
+    if (identities.length) await tx.otpCode.deleteMany({ where: { OR: identities } });
+    await tx.referralReward.deleteMany({ where: { OR: [{ referrerId: user.id }, { referredUserId: user.id }] } });
+    await tx.user.updateMany({ where: { referredById: user.id }, data: { referredById: null } });
+    await tx.jobApplication.deleteMany({ where: { userId: user.id } });
+    await tx.resume.deleteMany({ where: { userId: user.id } });
+    await tx.subscription.deleteMany({ where: { userId: user.id } });
+    await tx.user.delete({ where: { id: user.id } });
+    return 'deleted';
+  });
+  if (deleted === 'active-subscription') return res.status(409).json({ error: 'Cancel your external subscription and contact support before deleting this account.' });
+  if (deleted === 'missing') return res.status(401).json({ error: 'Invalid or expired token' });
+  return res.json({ ok: true });
+}));
+
 router.get('/referral', requireAuth, async (req, res) => {
   let user = await prisma.user.findUnique({ where: { id: req.userId } });
   if (!user) return res.status(404).json({ error: 'User not found' });

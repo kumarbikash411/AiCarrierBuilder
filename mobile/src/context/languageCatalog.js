@@ -44,3 +44,8 @@ TRANSLATABLE_TEXT.add("Back");
   'No matching jobs were posted on this day.', 'Recently posted jobs',
   'Indian MNC career sites', 'Open official company listings. These sites are not included in the automatic calendar feed.',
 ].forEach((text) => TRANSLATABLE_TEXT.add(text));
+
+[
+  'Account', 'Permanently remove your account and its saved data.', 'Log out',
+  'Delete account', 'Deleting account...',
+].forEach((text) => TRANSLATABLE_TEXT.add(text));

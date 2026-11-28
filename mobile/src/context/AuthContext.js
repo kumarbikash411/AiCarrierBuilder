@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import api from '../services/api';
 import { getAuthToken, setAuthToken, removeAuthToken } from '../services/authStorage';
+import { clearAccountDeviceData } from '../services/accountData';
 
 const AuthContext = createContext(null);
 
@@ -63,8 +64,19 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
+  async function deleteAccount() {
+    await api.delete('/auth/me');
+    const results = await Promise.allSettled([removeAuthToken(), clearAccountDeviceData()]);
+    setUser(null);
+    const message = results.some((result) => result.status === 'rejected')
+      ? 'Your account was deleted, but some session data or reminders could not be removed from this device. Reopen the app to retry session cleanup; remove the app to clear its local data and reminders.'
+      : 'Your account and its saved server data have been deleted.';
+    if (Platform.OS === 'web') globalThis.alert(`Account deleted\n\n${message}`);
+    else Alert.alert('Account deleted', message);
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, sendOtp, verifyOtp, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, sendOtp, verifyOtp, logout, deleteAccount }}>
       {children}
     </AuthContext.Provider>
   );

@@ -57,6 +57,23 @@ For a standalone iPhone build, use `eas build --platform ios --profile preview` 
 - Cognizant, Wipro and Tech Mahindra are linked to their official career websites from worldwide jobs and the IT calendar. Their listings are not imported into the automatic calendar feed.
 - Native iOS and Android session tokens use Expo SecureStore; an existing AsyncStorage token is migrated on first use. Web storage is unchanged and does not have the same protection. A new native build is required to include SecureStore.
 - Login, phone OTP and password-reset endpoints have per-IP and per-account/phone rate limits; these are in-memory limits per backend instance, not a distributed abuse defense. Phone OTPs use cryptographic randomness and are consumed transactionally. For production, configure SMS, a strong unique `JWT_SECRET`, HTTPS, monitoring, and shared rate limiting at the edge or in a shared store. Local console OTP delivery is disabled unless `NODE_ENV=development` and `DEV_LOG_OTP=true`; never enable it in production. No change guarantees complete security.
+- Account deletion is available on Home → Account → Delete account. After confirmation the API deletes the account, resumes (including uploaded files), saved applications, subscription record, related referral records and login codes in one transaction. Other users' referral links to the account are cleared. Deleted-account tokens no longer authenticate. Device-local career plans, exam data, custom job links and reminders are removed on the device performing the deletion; these device-level items can be shared by accounts on that device. The app warns if local cleanup fails. Backups and external provider retention are separate and must be checked before making retention claims. A record with an active external subscription is blocked from deletion until subscription support resolves it; this app currently has no payment flow.
+
+### App Review preparation (draft; verify before submitting)
+
+Deploy the backend changes, produce a new signed iOS build, and test that exact build on supported physical devices before review. Verify production registration, login, account deletion, resume creation/import, interview practice and job features. Record the flow on a physical iPhone running the latest supported iOS, starting with launching the app and including registration, login, and deletion. Supply an accessible recording link in App Review Information; do not substitute a simulator recording.
+
+Suggested review notes (replace placeholders and verify all statements against the submitted build and deployed services):
+
+> AiCarrierBuilder helps job seekers create and improve resumes, prepare for interviews, explore job opportunities and track applications. It is intended for individual job seekers, including IT, banking and government-job candidates.
+>
+> Start the app, select a language, and register with an email and password or sign in with the review account supplied in App Review Information. On Home, open Resumes to create or import a text-based PDF or DOCX resume, or use the preparation links for mock interviews and job search. Home → Account → Delete account permanently deletes the account and its saved server data. Use a disposable review account when testing deletion. Recording: [insert accessible physical-device recording link].
+>
+> The backend uses Groq for AI features and audio transcription, PostgreSQL for app data, and Resend or Gmail for account emails when configured. Optional WhatsApp alerts use Twilio; phone OTP uses MSG91 but phone sign-in is currently hidden. Worldwide listings use selected Greenhouse public job boards. Job updates display National Career Service pages; other job and company links open third-party sites. Service configuration and availability must be verified for the deployed backend.
+>
+> Features are generally available across regions, but the government/banking resources emphasize India; external job boards, listings, country filters and provider availability differ by region. The app does not provide a social publishing feature for user-created resumes or application notes; these are private account data. The current app has no in-app purchase or payment flow. [Confirm any relevant regulated-industry authorizations and third-party material rights before submission.]
+
+Provide a working demo account through App Store Connect's secure review credentials fields, not in this repository. Confirm email delivery, AI provider access, third-party content permissions, regional availability and any required authorizations; do not submit unverified claims.
 
 ## Project structure
 
