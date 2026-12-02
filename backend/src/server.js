@@ -18,6 +18,8 @@ const app = express();
 // Behind Railway's proxy: use the real client IP (X-Forwarded-For) for rate limiting.
 app.set('trust proxy', 1);
 
+app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(cors());
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 300 }));
