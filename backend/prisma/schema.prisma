@@ -27,6 +27,7 @@ model User {
   createdAt    DateTime  @default(now())
   welcomeEmailSentAt DateTime?
   updateNoticeSentAt DateTime?
+  dailyEmailSentAt DateTime?
   jobAlertsEmail Boolean @default(false)
   jobAlertsWhatsapp Boolean @default(false)
   jobAlertsWhatsappPhone String?

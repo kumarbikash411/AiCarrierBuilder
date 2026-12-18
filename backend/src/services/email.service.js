@@ -153,6 +153,29 @@ async function sendUpdateNoticeEmail(email, name) {
   });
 }
 
+async function sendDailyPromoEmail(email, name) {
+  const safeName = escapeHtml(name);
+  const items = [
+    ['Resume preparation', 'Create and improve your professional resume.'],
+    ['Daily job search', 'Make job searching part of your daily routine.'],
+    ['Interview preparation', 'Practice and build your confidence.'],
+    ['Career growth', 'Find better opportunities and build your skills.'],
+  ];
+  await sendMail({
+    to: email,
+    subject: 'Start preparing for your next job today | Resume AI',
+    text: [`Hi ${name},`, '', 'Looking for a new job or planning your next career move? Resume AI supports your whole job-search journey:', '', ...items.map(([t, d]) => `- ${t}: ${d}`), '', "Don't wait for the perfect opportunity. Start preparing today!", `Open Resume AI: ${PLAY_STORE_URL}`, '', 'Best Regards,', 'Team Resume AI'].join('\n'),
+    html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#1f2937;line-height:1.6">
+<p>Hi ${safeName},</p>
+<p>Looking for a new job or planning your next career move? Resume AI supports your whole job-search journey:</p>
+<ul>${items.map(([t, d]) => `<li><strong>${t}:</strong> ${d}</li>`).join('')}</ul>
+<p><strong>Don't wait for the perfect opportunity. Start preparing today!</strong></p>
+<p style="margin:28px 0"><a href="${PLAY_STORE_URL}" style="background:#2563eb;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:bold;display:inline-block">Open Resume AI</a></p>
+<p>Best Regards,<br>Team Resume AI</p>
+</div>`,
+  });
+}
+
 async function sendJobAlertEmail(email, name, recommendations) {
   const items = recommendations.suggestions.slice(0, 5);
   const textItems = items.map((item) => `${item.title}\n${item.reason}\n${item.searchLinks.map((link) => `${link.platform}: ${link.url}`).join('\n')}`);
@@ -165,4 +188,4 @@ async function sendJobAlertEmail(email, name, recommendations) {
   });
 }
 
-module.exports = { isEmailConfigured, sendPasswordResetCode, sendLoginCode, sendWelcomeEmail, sendUpdateNoticeEmail, sendJobAlertEmail };
+module.exports = { isEmailConfigured, sendPasswordResetCode, sendLoginCode, sendWelcomeEmail, sendUpdateNoticeEmail, sendDailyPromoEmail, sendJobAlertEmail };
