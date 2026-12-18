@@ -65,6 +65,7 @@ const PORT = process.env.PORT || 4001;
 app.listen(PORT, () => {
   console.log(`Resume Builder AI backend running on port ${PORT}`);
   require('./services/updateNotice').start();
+  require('./services/dailyEmail').start();
   const jobAlertTimer = setInterval(() => {
     require('./services/jobAlerts.service').sendScheduledJobAlerts().catch((err) => console.error('Scheduled job alerts failed:', err.message));
   }, 60 * 60 * 1000);
